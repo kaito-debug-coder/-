@@ -229,13 +229,44 @@
     </section>
 
     <!-- 3. Result Screen -->
-    <section id="screen-result" class="hidden space-y-5">
-      <!-- Primary Type Hero -->
-      <div id="result-hero" class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-6 sm:p-8 shadow-xl border border-slate-700/60">
+    <section id="screen-result" class="hidden space-y-4 sm:space-y-5">
+      <!-- Primary Type Hero + Scroll Cue & Section Jump Bar -->
+      <div class="space-y-2.5">
+        <div id="result-hero" class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-5 sm:p-7 shadow-xl border border-slate-700/60">
+        </div>
+
+        <div class="rounded-2xl bg-white border border-stone-200/90 px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-600 flex items-center gap-1">
+            <span>↓ 下にも詳しい情報があります</span>
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="scrollToResultSection('section-ranking')"
+              class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-emerald-100 text-slate-800 hover:text-emerald-900 text-[11px] font-bold transition cursor-pointer"
+            >
+              ランキング
+            </button>
+            <button
+              type="button"
+              onclick="scrollToResultSection('result-insights')"
+              class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-emerald-100 text-slate-800 hover:text-emerald-900 text-[11px] font-bold transition cursor-pointer"
+            >
+              現場アドバイス
+            </button>
+            <button
+              type="button"
+              onclick="scrollToResultSection('section-review')"
+              class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-emerald-100 text-slate-800 hover:text-emerald-900 text-[11px] font-bold transition cursor-pointer"
+            >
+              回答の修正
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Compact 8 Types Ranking (Initially Top 4 / 3rd-4th Place, Toggle for 5th-8th) -->
-      <div class="rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90">
+      <div id="section-ranking" class="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90">
         <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
@@ -263,11 +294,11 @@
       </div>
 
       <!-- Rank-Ordered Horizontal Scrolling Field Advice -->
-      <div id="result-insights" class="rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90 space-y-4">
+      <div id="result-insights" class="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90 space-y-4">
       </div>
 
       <!-- Answer History / Correction Always Visible From the Start -->
-      <div class="rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90">
+      <div id="section-review" class="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90">
         <div class="mb-4 pb-3 border-b border-stone-100">
           <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
             <span class="w-1.5 h-5 rounded-full bg-emerald-500 inline-block"></span>
@@ -878,6 +909,16 @@
       box.classList.remove("hidden");
     }
 
+    function scrollToResultSection(sectionId) {
+      if (sectionId === "section-ranking" && !showAllRanks) {
+        // Keep current state as-is and scroll smoothly
+      }
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
     function switchScreen(targetId) {
       const screens = ["screen-start", "screen-quiz", "screen-result"];
       screens.forEach((id) => {
@@ -1470,15 +1511,15 @@
         if (topTypes.length === 1) {
           const primary = topTypes[0];
           heroEl.innerHTML = `
-            <div class="inline-block px-3.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold mb-3">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold mb-2.5">
               あなたのメインタイプ（第1位）
             </div>
             <div class="flex items-center gap-3 mb-2">
-              <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/10 text-2xl shrink-0" aria-hidden="true">
+              <span class="inline-flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 text-2xl shrink-0" aria-hidden="true">
                 ${primary.emoji}
               </span>
               <div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight">
                   ${primary.name}
                 </h2>
                 <p class="text-xs sm:text-sm font-semibold text-emerald-300">
@@ -1486,7 +1527,7 @@
                 </p>
               </div>
             </div>
-            <p class="text-sm sm:text-base text-slate-200 leading-relaxed bg-white/10 rounded-2xl p-4 mt-3">
+            <p class="text-xs sm:text-base text-slate-200 leading-relaxed bg-white/10 rounded-2xl p-3.5 sm:p-4 mt-2.5">
               ${primary.summary}
             </p>
           `;
@@ -1495,7 +1536,7 @@
           const detailBlocks = topTypes
             .map(
               (t) => `
-              <div class="rounded-xl bg-white/10 p-3.5">
+              <div class="rounded-xl bg-white/10 p-3">
                 <div class="font-bold text-white text-sm sm:text-base mb-1">
                   ${t.emoji} ${t.name}（${t.score}pt / ${t.pct}%）
                 </div>
@@ -1506,13 +1547,13 @@
             .join("");
 
           heroEl.innerHTML = `
-            <div class="inline-block px-3.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold mb-3">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold mb-2.5">
               あなたのメインタイプ（同率第1位・${topScore}pt）
             </div>
-            <h2 class="text-lg sm:text-2xl font-extrabold tracking-tight mb-4">
+            <h2 class="text-lg sm:text-2xl font-extrabold tracking-tight mb-3">
               ${titleList}
             </h2>
-            <div class="space-y-2.5">${detailBlocks}</div>
+            <div class="space-y-2">${detailBlocks}</div>
           `;
         }
 
