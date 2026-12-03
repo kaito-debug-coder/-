@@ -305,7 +305,7 @@
             <span>回答の修正（全20問の選択履歴）</span>
           </h3>
           <p class="text-xs text-slate-500 mt-1">
-            各質問の「修正」をタップするとその質問へ戻って順位を変更し、結果を再集計できます
+            各選択肢がどのタイプに紐づいているか確認でき、「修正」から順位を変更して再集計できます
           </p>
         </div>
         <div id="review-list" class="space-y-3"></div>
@@ -1593,7 +1593,7 @@
         block.className = "rounded-2xl bg-stone-50 border border-stone-200/80 p-3.5 text-xs sm:text-sm";
 
         const topBar = document.createElement("div");
-        topBar.className = "flex items-start justify-between gap-2 mb-2";
+        topBar.className = "flex items-start justify-between gap-2 mb-2.5";
 
         const qHeader = document.createElement("div");
         qHeader.className = "font-bold text-slate-900";
@@ -1616,32 +1616,47 @@
 
         const rankLabels = { 1: "1位(3pt)", 2: "2位(2pt)", 3: "3位(1pt)" };
         const rankColors = {
-          1: "text-amber-700 font-bold",
-          2: "text-slate-800 font-bold",
-          3: "text-orange-700 font-bold"
+          1: "text-amber-800 font-extrabold",
+          2: "text-slate-800 font-extrabold",
+          3: "text-orange-800 font-extrabold"
         };
 
         [1, 2, 3].forEach((rk) => {
           const optIdx = qAns[rk];
           const line = document.createElement("div");
-          line.className = "flex items-start gap-2 mt-1 leading-relaxed";
+          line.className = "mt-1.5 rounded-xl bg-white border border-stone-200/80 px-3 py-2 flex flex-col gap-1.5 leading-relaxed";
+
+          const headerRow = document.createElement("div");
+          headerRow.className = "flex items-center justify-between gap-2 flex-wrap";
 
           const tag = document.createElement("span");
-          tag.className = `shrink-0 ${rankColors[rk]}`;
-          tag.textContent = `${rankLabels[rk]}：`;
+          tag.className = `text-xs ${rankColors[rk]}`;
+          tag.textContent = `${rankLabels[rk]}`;
+          headerRow.appendChild(tag);
 
-          const detail = document.createElement("span");
-          detail.className = "text-slate-700";
           if (optIdx !== null && qData.options[optIdx]) {
             const opt = qData.options[optIdx];
             const tInfo = TYPES[opt.type];
-            detail.textContent = `${opt.text} [${tInfo.emoji} ${tInfo.name}]`;
+
+            const typePill = document.createElement("span");
+            typePill.className = `inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${tInfo.badgeBg}`;
+            typePill.innerHTML = `<span aria-hidden="true">${tInfo.emoji}</span><span>${tInfo.name}</span>`;
+            headerRow.appendChild(typePill);
+
+            const detail = document.createElement("p");
+            detail.className = "text-xs sm:text-[13px] text-slate-700 leading-relaxed";
+            detail.textContent = opt.text;
+
+            line.appendChild(headerRow);
+            line.appendChild(detail);
           } else {
+            const detail = document.createElement("span");
+            detail.className = "text-xs text-slate-400";
             detail.textContent = "未選択";
+            headerRow.appendChild(detail);
+            line.appendChild(headerRow);
           }
 
-          line.appendChild(tag);
-          line.appendChild(detail);
           block.appendChild(line);
         });
 
