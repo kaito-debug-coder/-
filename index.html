@@ -37,7 +37,7 @@
       transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Smooth horizontal scroll carousel for rank-ordered field advice cards */
+    /* Smooth horizontal scroll carousel for rank-ordered field advice & answer review cards */
     .advice-scroll-track {
       display: flex;
       gap: 0.875rem;
@@ -297,18 +297,22 @@
       <div id="result-insights" class="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90 space-y-4">
       </div>
 
-      <!-- Answer History / Correction Always Visible From the Start -->
-      <div id="section-review" class="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90">
-        <div class="mb-4 pb-3 border-b border-stone-100">
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <span class="w-1.5 h-5 rounded-full bg-emerald-500 inline-block"></span>
-            <span>回答の修正（全20問の選択履歴）</span>
-          </h3>
-          <p class="text-xs text-slate-500 mt-1">
-            各選択肢がどのタイプに紐づいているか確認でき、「修正」から順位を変更して再集計できます
-          </p>
+      <!-- Answer History / Correction Horizontal Scroll Carousel -->
+      <div id="section-review" class="scroll-mt-16 rounded-3xl bg-white p-5 sm:p-7 shadow-md border border-stone-200/90 space-y-4">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-stone-100">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-emerald-500 inline-block"></span>
+              <span>回答の修正（全20問の選択履歴）</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              横スクロールで各問の選択タイプを確認でき、「修正」から順位を変更して再集計できます
+            </p>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">全20問</span>
         </div>
-        <div id="review-list" class="space-y-3"></div>
+        <div id="review-q-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+        <div id="review-list" class="advice-scroll-track" role="region" aria-label="全20問の選択履歴 横スクロール"></div>
       </div>
 
       <!-- Gentle Note & Retake -->
@@ -1576,7 +1580,7 @@
         // Render rank-ordered horizontal scrolling field advice cards
         renderRankOrderedAdvice(entries, totalPoints);
 
-        // Render answer correction list immediately visible on the results screen
+        // Render horizontal scrolling answer correction cards
         renderAnswerReview();
       } catch (err) {
         showMessage("結果の集計表示中に問題が発生しました。");
@@ -1584,19 +1588,44 @@
     }
 
     function renderAnswerReview() {
+      const reviewPills = document.getElementById("review-q-pills");
       const reviewList = document.getElementById("review-list");
+      reviewPills.innerHTML = "";
       reviewList.innerHTML = "";
+
+      const rankLabels = { 1: "1位(3pt)", 2: "2位(2pt)", 3: "3位(1pt)" };
+      const rankColors = {
+        1: "text-amber-800 font-extrabold",
+        2: "text-slate-800 font-extrabold",
+        3: "text-orange-800 font-extrabold"
+      };
 
       QUESTIONS.forEach((qData, qIdx) => {
         const qAns = answers[qIdx];
-        const block = document.createElement("div");
-        block.className = "rounded-2xl bg-stone-50 border border-stone-200/80 p-3.5 text-xs sm:text-sm";
+
+        const pillBtn = document.createElement("button");
+        pillBtn.type = "button";
+        pillBtn.className = `review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 ${
+          qIdx === 0
+            ? "bg-emerald-500 text-slate-950"
+            : "bg-stone-100 text-slate-600 hover:bg-stone-200"
+        }`;
+        pillBtn.textContent = `Q${qData.id}`;
+        pillBtn.setAttribute("aria-label", `Q${qData.id}の選択履歴へスクロール`);
+        reviewPills.appendChild(pillBtn);
+
+        const block = document.createElement("article");
+        block.className = "advice-card-item rounded-2xl bg-stone-50/90 border border-stone-200 p-4 flex flex-col justify-between space-y-2.5 text-xs sm:text-sm";
+        block.dataset.reviewIndex = String(qIdx);
+
+        const contentWrap = document.createElement("div");
+        contentWrap.className = "space-y-2";
 
         const topBar = document.createElement("div");
-        topBar.className = "flex items-start justify-between gap-2 mb-2.5";
+        topBar.className = "flex items-start justify-between gap-2 pb-2 border-b border-stone-200/70";
 
         const qHeader = document.createElement("div");
-        qHeader.className = "font-bold text-slate-900";
+        qHeader.className = "font-bold text-slate-900 leading-snug";
         qHeader.textContent = `Q${qData.id}. ${qData.question}`;
 
         const editBtn = document.createElement("button");
@@ -1612,19 +1641,12 @@
 
         topBar.appendChild(qHeader);
         topBar.appendChild(editBtn);
-        block.appendChild(topBar);
-
-        const rankLabels = { 1: "1位(3pt)", 2: "2位(2pt)", 3: "3位(1pt)" };
-        const rankColors = {
-          1: "text-amber-800 font-extrabold",
-          2: "text-slate-800 font-extrabold",
-          3: "text-orange-800 font-extrabold"
-        };
+        contentWrap.appendChild(topBar);
 
         [1, 2, 3].forEach((rk) => {
           const optIdx = qAns[rk];
           const line = document.createElement("div");
-          line.className = "mt-1.5 rounded-xl bg-white border border-stone-200/80 px-3 py-2 flex flex-col gap-1.5 leading-relaxed";
+          line.className = "rounded-xl bg-white border border-stone-200/80 px-3 py-2 flex flex-col gap-1 leading-relaxed";
 
           const headerRow = document.createElement("div");
           headerRow.className = "flex items-center justify-between gap-2 flex-wrap";
@@ -1644,7 +1666,7 @@
             headerRow.appendChild(typePill);
 
             const detail = document.createElement("p");
-            detail.className = "text-xs sm:text-[13px] text-slate-700 leading-relaxed";
+            detail.className = "text-xs text-slate-700 leading-relaxed";
             detail.textContent = opt.text;
 
             line.appendChild(headerRow);
@@ -1657,11 +1679,58 @@
             line.appendChild(headerRow);
           }
 
-          block.appendChild(line);
+          contentWrap.appendChild(line);
         });
 
+        const footerNote = document.createElement("div");
+        footerNote.className = "pt-1.5 border-t border-stone-200/70 flex items-center justify-between text-[11px] text-slate-500";
+        footerNote.innerHTML = `<span>Q${qData.id} / ${QUESTIONS.length}</span><span>横スクロールで次へ →</span>`;
+
+        block.appendChild(contentWrap);
+        block.appendChild(footerNote);
         reviewList.appendChild(block);
       });
+
+      const pillButtons = Array.from(reviewPills.querySelectorAll(".review-q-pill"));
+      const cardEls = Array.from(reviewList.querySelectorAll(".advice-card-item"));
+
+      const updateActivePill = (activeIdx) => {
+        pillButtons.forEach((btn, i) => {
+          btn.className =
+            i === activeIdx
+              ? "review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 bg-emerald-500 text-slate-950"
+              : "review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 bg-stone-100 text-slate-600 hover:bg-stone-200";
+        });
+      };
+
+      pillButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          const targetCard = cardEls[idx];
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+            updateActivePill(idx);
+          }
+        });
+      });
+
+      reviewList.addEventListener(
+        "scroll",
+        () => {
+          if (!cardEls.length) return;
+          const trackLeft = reviewList.getBoundingClientRect().left;
+          let closestIdx = 0;
+          let minDist = Infinity;
+          cardEls.forEach((card, idx) => {
+            const dist = Math.abs(card.getBoundingClientRect().left - trackLeft);
+            if (dist < minDist) {
+              minDist = dist;
+              closestIdx = idx;
+            }
+          });
+          updateActivePill(closestIdx);
+        },
+        { passive: true }
+      );
     }
 
     function startDiagnosis() {
