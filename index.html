@@ -760,7 +760,7 @@
         question: "スタッフの欠勤などで代講がいない、または出勤スタッフが少ない時。どう動く？",
         options: [
           {
-            text: "責任者や関係スタッフにすぐ連絡し、誰がどの席や業務を見るか役割を調整する",
+            text: "責任者や近くにいるスタッフとすぐ状況を共有し、人手が足りない分の動きや役割を分担する",
             type: "Collaborative"
           },
           {
@@ -1696,10 +1696,13 @@
 
       const updateActivePill = (activeIdx) => {
         pillButtons.forEach((btn, i) => {
-          btn.className =
-            i === activeIdx
-              ? "review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 bg-emerald-500 text-slate-950"
-              : "review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 bg-stone-100 text-slate-600 hover:bg-stone-200";
+          if (i === activeIdx) {
+            btn.className =
+              "review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 bg-emerald-500 text-slate-950";
+          } else {
+            btn.className =
+              "review-q-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 bg-stone-100 text-slate-600 hover:bg-stone-200";
+          }
         });
       };
 
